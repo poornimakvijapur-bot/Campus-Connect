@@ -1,0 +1,1205 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CampusConnect</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: login = navy brand panel beside a sign-in form; app = sticky header, four tabbed views, calendar grid with a day-detail panel. Palette: deep ink-teal, with marigold for hackathons and red for deadlines. */
+:root{
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --bg:#EDF3F5; --surface:#FFFFFF; --surface-2:#E3ECEF; --ink:#0E2233; --muted:#51667A; --line:#D0DDE2;
+  --accent:#0B7A75; --accent-ink:#FFFFFF; --accent-soft:#D5EEEB;
+  --panel:#0F2A43; --panel-ink:#EAF3F7; --panel-muted:#9DB7C8; --panel-line:#27435D;
+  --k-int:#0B7A75; --k-job:#2F5DA8; --k-hack:#B05308; --k-deadline:#B42318; --k-event:#0B7A75;
+  --star:#C98A00;
+  --warn:#8A4B00; --warn-soft:#FCEBC6; --ok:#17663A; --ok-soft:#DDF3E4; --crit:#A8281C; --crit-soft:#FCE3E0;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1721; --surface:#112431; --surface-2:#173244; --ink:#E7F0F5; --muted:#95AAB9; --line:#24404F;
+    --accent:#3FC5BA; --accent-ink:#04211E; --accent-soft:#12403F;
+    --panel:#0B2033; --panel-ink:#EAF3F7; --panel-muted:#8FAABB; --panel-line:#23405A;
+    --k-int:#4FD1C5; --k-job:#8DB4F0; --k-hack:#F5A35C; --k-deadline:#F28B82; --k-event:#4FD1C5;
+    --star:#F5C26B;
+    --warn:#F5C26B; --warn-soft:#3A2D12; --ok:#7FD99B; --ok-soft:#133224; --crit:#F4A099; --crit-soft:#3C1A17;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1721; --surface:#112431; --surface-2:#173244; --ink:#E7F0F5; --muted:#95AAB9; --line:#24404F;
+  --accent:#3FC5BA; --accent-ink:#04211E; --accent-soft:#12403F;
+  --panel:#0B2033; --panel-ink:#EAF3F7; --panel-muted:#8FAABB; --panel-line:#23405A;
+  --k-int:#4FD1C5; --k-job:#8DB4F0; --k-hack:#F5A35C; --k-deadline:#F28B82; --k-event:#4FD1C5;
+  --star:#F5C26B;
+  --warn:#F5C26B; --warn-soft:#3A2D12; --ok:#7FD99B; --ok-soft:#133224; --crit:#F4A099; --crit-soft:#3C1A17;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);line-height:1.2}
+.btn:hover{background:var(--surface-2)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+.btn-sm{min-height:34px;padding:5px 12px;font-size:13.5px}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn-link{background:none;border:0;padding:0;min-height:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:13px}
+
+/* login */
+.login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.login-panel{background:var(--panel);color:var(--panel-ink);padding-block:44px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:36px;display:flex;flex-direction:column;gap:32px;background-image:radial-gradient(var(--panel-line) 1px,transparent 1.2px);background-size:22px 22px}
+.login-panel .brand{color:var(--panel-ink)}
+.login-panel h1{font-size:clamp(28px,4vw,40px);max-width:15ch}
+.login-panel .lede{color:var(--panel-muted);max-width:44ch}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:46ch}
+.facts li{display:flex;gap:10px;color:var(--panel-ink)}
+.facts svg{flex:none;margin-top:3px;color:var(--k-int)}
+.nextcard{border:1px solid var(--panel-line);border-radius:var(--radius);padding:16px;background:color-mix(in srgb,var(--panel) 70%,black);max-width:46ch}
+.nextcard small{display:block;color:var(--panel-muted);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;margin-bottom:6px}
+.nextcard strong{display:block;font-family:var(--font-display);font-size:17px}
+.nextcard span{display:block;color:var(--panel-muted);font-size:14px;margin-top:2px}
+.login-form-wrap{padding-block:44px;padding-left:36px;padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;align-items:center}
+.login-form{width:100%;max-width:400px;display:grid;gap:16px}
+.login-form h2{font-size:24px}
+.field{display:grid;gap:6px}
+.field label{font-weight:500;font-size:14px}
+.field input,.field select,.field textarea{width:100%;min-height:42px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--crit);font-size:13px;min-height:0}
+.err:empty{display:none}
+.lbl{font-weight:500;font-size:14px;margin-bottom:8px;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:9px 10px;border-radius:9px;font-weight:500;color:var(--muted)}
+.seg input:checked + span{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.pill.noticek{--c:var(--muted)}
+.staff{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.formgrid>*{min-width:0}
+.formgrid .full{grid-column:1/-1}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
+.qlist{list-style:none;margin:0;padding:0;display:grid}
+.q{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q:last-child{padding-bottom:0}
+.q h4{font-size:16px;overflow-wrap:anywhere}
+.q-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:900px){.staff{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.formgrid{grid-template-columns:minmax(0,1fr)}}
+.banner-err{background:var(--crit-soft);color:var(--crit);border-radius:10px;padding:10px 12px;font-size:14px}
+
+/* brand + header */
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-family:var(--font-display);font-size:18px;line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.login-panel .brand small{color:var(--panel-muted)}
+.wrap{width:100%;max-width:1152px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;order:3;width:100%;margin-inline:-4px;padding-inline:4px}
+.tabs a{white-space:nowrap;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500}
+.tabs a:hover{background:var(--surface-2);color:var(--ink)}
+.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.user{margin-left:auto;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-family:var(--font-display)}
+.user-text{line-height:1.2;min-width:0}
+.user-text b{display:block;font-size:14px}
+.user-text small{color:var(--muted);font-size:12px}
+@media (min-width:860px){
+  .tabs{order:0;width:auto;margin:0}
+  .user-text{display:block}
+}
+@media (max-width:560px){.user-text{display:none}}
+
+main{padding-block:24px 56px}
+.view-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+.view-head h2{font-size:26px}
+.view-head p{color:var(--muted);max-width:60ch}
+
+/* discover */
+.controls{display:grid;gap:12px;margin-bottom:16px}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;min-height:46px;padding:10px 14px 10px 40px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.filters select{min-height:36px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.count{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{font-size:17px}
+.card .co{color:var(--muted);font-size:14px}
+.card .desc{font-size:14px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap}
+.pill.internship{--c:var(--k-int)} .pill.job{--c:var(--k-job)} .pill.hackathon{--c:var(--k-hack)}
+.pill.deadline{--c:var(--k-deadline)} .pill.event{--c:var(--k-event)}
+.pill.ok{--c:var(--ok)} .pill.warn{--c:var(--warn)} .pill.crit{--c:var(--crit)}
+.star{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.star:hover{background:var(--surface-2)}
+.star[aria-pressed="true"]{color:var(--star)}
+.star[aria-pressed="true"] svg path{fill:var(--star)}
+.skills{display:flex;flex-wrap:wrap;gap:6px}
+.skill{font-size:12.5px;padding:2px 9px;border-radius:6px;background:var(--surface-2);color:var(--ink)}
+.meta{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.meta div{display:flex;gap:6px;align-items:flex-start}
+.meta svg{flex:none;margin-top:3px}
+.verified{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;color:var(--ok)}
+.card-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)}
+.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:32px 20px;text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
+.empty h3{color:var(--ink);font-size:18px}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.cal-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.cal-head h3{font-size:19px;margin-right:auto}
+.dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{margin-bottom:4px;text-align:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.day{min-height:58px;border:1px solid transparent;border-radius:10px;background:var(--bg);cursor:pointer;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+.day:hover{border-color:var(--line)}
+.day.pad{background:transparent;border:0;cursor:default}
+.day .n{font-weight:500;font-variant-numeric:tabular-nums;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.day.today .n{background:var(--ink);color:var(--surface)}
+.day.sel{border-color:var(--accent);background:var(--accent-soft)}
+.dots{display:flex;gap:3px;height:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.dot.deadline{--c:var(--k-deadline)} .dot.event{--c:var(--k-event)} .dot.hackathon{--c:var(--k-hack)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:14px;min-width:0}
+.panel h3{font-size:19px}
+.agenda{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.agenda li{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.agenda li:first-child{padding-top:0;border-top:0}
+.agenda .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.agenda h4{font-size:16px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:12.5px;color:var(--muted)}
+
+/* notices */
+.notices{display:grid;gap:12px;max-width:820px}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:8px}
+.notice h3{font-size:17px}
+.notice.urgent{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.notice.urgent h3{font-size:19px}
+.notice .by{font-size:13px;color:var(--muted)}
+.notice.urgent .by{color:var(--warn)}
+
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:18px}
+.stat{padding:16px 18px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-family:var(--font-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13.5px}
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:14px}
+.app-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.app-top h3{font-size:17px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.steps li{font-size:11.5px;color:var(--muted);text-align:center;display:grid;gap:6px;line-height:1.25}
+.steps li::before{content:"";height:6px;border-radius:3px;background:var(--surface-2)}
+.steps li.done::before{background:var(--accent)}
+.steps li.current{color:var(--ink);font-weight:600}
+.steps li.current::before{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.app-foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.mini{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.mini li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+.mini li:first-child{padding-top:0;border-top:0}
+.mini .t{min-width:0}
+.mini .t b{display:block;font-weight:500;overflow-wrap:anywhere}
+.mini .t small{color:var(--muted)}
+.side-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.side-h h3{font-size:16px}
+
+/* dialog + toast */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:0;width:calc(100% - 32px);max-width:520px;max-height:calc(100% - 32px)}
+dialog::backdrop{background:rgba(6,18,28,.6)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h3{font-size:21px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media (max-width:900px){
+  .login{grid-template-columns:minmax(0,1fr)}
+  .login-panel{padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:32px;gap:24px}
+  .login-form-wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-block:32px}
+  .cal,.dash{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .day{min-height:48px;padding:4px 2px}
+  .row2{grid-template-columns:1fr}
+  .view-head h2{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="login-view" class="login" hidden>
+  <section class="login-panel" aria-label="About CampusConnect">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span><b>CampusConnect</b><small class="college-name"></small></span>
+    </div>
+    <h1>Every campus opportunity, in one place.</h1>
+    <p class="lede">Internships, jobs, hackathons and notices, checked by your placement cell and departments before they reach you.</p>
+    <ul class="facts">
+      <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Every listing shows who verified it</li>
+      <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>A calendar with the date, venue and registration link for each event</li>
+      <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Track each application from Applied to Offer</li>
+    </ul>
+    <div class="nextcard" id="nextcard" hidden></div>
+  </section>
+  <section class="login-form-wrap">
+    <form class="login-form" id="login-form" novalidate>
+      <div>
+        <h2>Sign in with your college email</h2>
+        <p class="muted" style="margin-top:6px">Open to students and staff of <span class="college-name"></span> only.</p>
+      </div>
+      <div class="banner-err" id="login-err" role="alert" hidden></div>
+      <div class="field">
+        <span class="lbl" id="role-lbl" style="margin-bottom:0">I am a</span>
+        <div class="seg" role="radiogroup" aria-labelledby="role-lbl">
+          <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
+          <label><input type="radio" name="role" value="staff"><span>College staff</span></label>
+        </div>
+      </div>
+      <div class="field" id="office-field" hidden>
+        <label for="login-office">Your office</label>
+        <select id="login-office">
+          <option>Training &amp; Placement Cell</option>
+          <option>Dean's Office</option>
+          <option>CSE Department</option>
+          <option>ECE Department</option>
+          <option>Mechanical Department</option>
+          <option>AI &amp; Data Science Department</option>
+          <option>Entrepreneurship Cell</option>
+          <option>Alumni Office</option>
+        </select>
+        <span class="hint">Placement Cell and Dean's Office can approve posts. Other offices send theirs for approval.</span>
+      </div>
+      <div class="field">
+        <label for="login-email">College email</label>
+        <input id="login-email" type="email" autocomplete="username" inputmode="email" value="aarav.sharma@kit.edu.in" placeholder="name@kit.edu.in">
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" autocomplete="current-password" value="campus123">
+        <span class="hint">Prototype: any password with 6 or more characters works, but the email must end in <b class="domain"></b>.</span>
+      </div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+  </section>
+</div>
+
+<div id="app-view" hidden>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" id="brand-link" href="#discover">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><b>CampusConnect</b><small class="college-name"></small></span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#discover" data-view="discover" data-for="student">Discover</a>
+        <a href="#staff" data-view="staff" data-for="staff">Post &amp; approve</a>
+        <a href="#calendar" data-view="calendar" data-for="all">Calendar</a>
+        <a href="#notices" data-view="notices" data-for="all">Notices</a>
+        <a href="#dashboard" data-view="dashboard" data-for="student">My dashboard</a>
+      </nav>
+      <div class="user">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span class="user-text"><b id="user-name"></b><small id="user-email"></small></span>
+        <button class="btn btn-sm" type="button" data-act="signout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="view-staff" hidden>
+      <div class="view-head">
+        <div><h2>Post &amp; approve</h2><p id="staff-sub"></p></div>
+        <span class="pill ok" id="staff-role"></span>
+      </div>
+      <div class="staff">
+        <form id="post-form" class="panel" novalidate></form>
+        <div id="queue" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="view-discover" hidden>
+      <div class="view-head">
+        <div><h2>Discover</h2><p>Internships, jobs and hackathons verified by your college. Star the ones you want to come back to.</p></div>
+      </div>
+      <div class="controls">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="q">Search by role, company or skill</label>
+          <input id="q" type="search" placeholder="Search by role, company or skill, for example React or Finlytic" autocomplete="off">
+        </div>
+        <div class="filters" role="group" aria-label="Filters">
+          <button class="chip" type="button" data-act="ftype" data-v="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-act="ftype" data-v="internship" aria-pressed="false">Internships</button>
+          <button class="chip" type="button" data-act="ftype" data-v="job" aria-pressed="false">Jobs</button>
+          <button class="chip" type="button" data-act="ftype" data-v="hackathon" aria-pressed="false">Hackathons</button>
+          <span class="sep" aria-hidden="true"></span>
+          <label class="sr-only" for="fmode">Work mode</label>
+          <select id="fmode">
+            <option value="all">Any work mode</option>
+            <option value="Remote">Remote</option>
+            <option value="On-site">On-site</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+          <button class="chip" type="button" data-act="fsaved" aria-pressed="false">Saved only</button>
+        </div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div id="results" class="grid"></div>
+    </section>
+
+    <section id="view-calendar" hidden>
+      <div class="view-head">
+        <div><h2>Calendar</h2><p>Pick a day to see what is on, where it happens and the link to register.</p></div>
+      </div>
+      <div id="cal-root" class="cal"></div>
+    </section>
+
+    <section id="view-notices" hidden>
+      <div class="view-head">
+        <div><h2>College notices</h2><p>Announcements from the placement cell, departments and the dean's office.</p></div>
+      </div>
+      <div id="notices-root" class="notices"></div>
+    </section>
+
+    <section id="view-dashboard" hidden>
+      <div class="view-head">
+        <div><h2>My dashboard</h2><p>Your applications, saved listings and what is coming up.</p></div>
+      </div>
+      <div id="dash-root"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Configuration: swap in your own college ---------- */
+var COLLEGE = { name: 'Kaveri Institute of Technology', short: 'KIT', domain: 'kit.edu.in' };
+var STAGES = ['Applied','Under review','Shortlisted','Interview','Offer'];
+var KEY = 'campusconnect.v1';
+var VIEWS = ['discover','calendar','notices','dashboard','staff'];
+
+/* ---------- Date helpers ---------- */
+var TODAY = (function(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function pad(n){ return String(n).padStart(2, '0'); }
+function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseISO(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function diffDays(a, b){ return Math.round((b - a) / 864e5); }
+function D(n){ return iso(addDays(TODAY, n)); }
+function fmtShort(s){ return parseISO(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
+function fmtMid(s){ return parseISO(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); }
+function fmtLong(s){ return parseISO(s).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function fmtTime(t){
+  var p = t.split(':'), h = +p[0], m = +p[1];
+  return (((h + 11) % 12) + 1) + ':' + pad(m) + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function $(id){ return document.getElementById(id); }
+
+/* ---------- Icons ---------- */
+var ICON = {
+  star: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.7 2.7L16 9.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0113 0c0 5.3-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- Sample data (relative to today so it always looks current) ---------- */
+var BASE_LISTINGS = [
+  { id:'l1', type:'internship', title:'Software Engineering Intern', company:'Finlytic', location:'Bengaluru', mode:'Hybrid',
+    skills:['React','Node.js','SQL'], verifiedBy:'Training & Placement Cell', closes:D(6), pay:'₹30,000 / month',
+    desc:'Build dashboard features for a payments analytics product. Two-month paid internship with a chance of a pre-placement offer.',
+    link:'https://example.org/kit/apply/finlytic-sde-intern' },
+  { id:'l2', type:'internship', title:'Data Analyst Intern', company:'Orbit Retail', location:'Remote', mode:'Remote',
+    skills:['Python','Excel','Power BI'], verifiedBy:'CSE Department', closes:D(12), pay:'₹20,000 / month',
+    desc:'Clean sales data, build weekly reports and present findings to the category team. Open to second and third year students.',
+    link:'https://example.org/kit/apply/orbit-data-intern' },
+  { id:'l3', type:'job', title:'Graduate Engineer Trainee', company:'Torque Motors', location:'Pune', mode:'On-site',
+    skills:['Embedded C','CAD','Testing'], verifiedBy:'Mechanical Department', closes:D(9), pay:'₹6.5 LPA',
+    desc:'Eighteen-month rotation across powertrain testing and plant operations. Final year students from Mechanical, Electrical and ECE.',
+    link:'https://example.org/kit/apply/torque-get' },
+  { id:'l4', type:'job', title:'Backend Developer (Fresher)', company:'Lumen Cloud', location:'Hyderabad', mode:'Hybrid',
+    skills:['Java','Spring Boot','AWS'], verifiedBy:'Training & Placement Cell', closes:D(3), pay:'₹9 LPA',
+    desc:'Work on the billing services team. The process has an online test, one technical round and one HR round, all on campus.',
+    link:'https://example.org/kit/apply/lumen-backend' },
+  { id:'l5', type:'hackathon', title:'KIT Hackathon 2026', company:'Entrepreneurship Cell, KIT', location:'KIT Campus', mode:'On-site',
+    skills:['Any stack','Teams of 2 to 4'], verifiedBy:'Entrepreneurship Cell', closes:D(10), pay:'Prize pool ₹1,50,000',
+    desc:'A 24-hour build event on campus problems: hostel logistics, canteen queues, library seats. Mentors from industry on site.',
+    event:{ day:14, time:'09:00', venue:'Innovation Lab, Block C', note:'24-hour hackathon, starts 9:00 AM' },
+    link:'https://example.org/kit/register/kit-hackathon-2026' },
+  { id:'l6', type:'internship', title:'UI/UX Design Intern', company:'Pixelhaus', location:'Remote', mode:'Remote',
+    skills:['Figma','Prototyping','User research'], verifiedBy:'Alumni Office', closes:D(15), pay:'₹15,000 / month',
+    desc:'Design onboarding flows for a language-learning app, guided by a senior designer who graduated from KIT.',
+    link:'https://example.org/kit/apply/pixelhaus-design' },
+  { id:'l7', type:'hackathon', title:'Campus Code Sprint', company:'CSE Department', location:'Online', mode:'Remote',
+    skills:['Python','Data structures','Algorithms'], verifiedBy:'CSE Department', closes:D(5), pay:'Certificates and goodies',
+    desc:'A six-hour online coding contest with three difficulty tiers. Top ten teams get fast-tracked interviews with partner companies.',
+    event:{ day:8, time:'10:00', venue:'Online, Google Meet link sent after registration', note:'Six-hour online contest' },
+    link:'https://example.org/kit/register/code-sprint' },
+  { id:'l8', type:'internship', title:'Machine Learning Intern', company:'Neuronest', location:'Remote', mode:'Remote',
+    skills:['PyTorch','NLP','Python'], verifiedBy:'AI & Data Science Department', closes:D(20), pay:'₹35,000 / month',
+    desc:'Help evaluate a Kannada and Hindi speech model. You will run experiments, track metrics and write up results.',
+    link:'https://example.org/kit/apply/neuronest-ml' },
+  { id:'l9', type:'job', title:'Associate Consultant', company:'Brightline Advisory', location:'Bengaluru', mode:'On-site',
+    skills:['Excel','Communication','Analytics'], verifiedBy:'Training & Placement Cell', closes:D(17), pay:'₹7.2 LPA',
+    desc:'Join a client delivery team in operations consulting. Case interview practice is offered by the placement cell.',
+    link:'https://example.org/kit/apply/brightline-associate' },
+  { id:'l10', type:'hackathon', title:'IoT Product Hackathon', company:'Voltwise with ECE Department', location:'KIT Campus', mode:'Hybrid',
+    skills:['Arduino','ESP32','Sensors'], verifiedBy:'ECE Department', closes:D(18), pay:'Hardware kits for finalists',
+    desc:'Prototype a connected device in 12 hours. Kits are provided. Remote teams can join the final demo over video.',
+    event:{ day:24, time:'09:00', venue:'ECE Seminar Hall, Block B', note:'12-hour hardware hackathon' },
+    link:'https://example.org/kit/register/iot-hackathon' }
+];
+
+var EXTRA_BASE = [
+  { id:'x1', date:D(2),  time:'10:00', end:'11:30', kind:'event', title:'Pre-placement talk: Lumen Cloud', sub:'Company talk', where:'Main Auditorium', link:'https://example.org/kit/register/lumen-ppt' },
+  { id:'x2', date:D(4),  time:'15:00', end:'17:00', kind:'event', title:'Resume clinic with the Placement Cell', sub:'Workshop', where:'Seminar Hall B', link:'https://example.org/kit/register/resume-clinic' },
+  { id:'x3', date:D(7),  time:'09:30', end:'16:30', kind:'event', title:'Mock interview day', sub:'Practice session', where:'Online, Google Meet', link:'https://example.org/kit/register/mock-interviews' },
+  { id:'x4', date:D(11), time:'10:00', end:'16:00', kind:'event', title:'Campus Career Fair', sub:'Career fair, 30 companies', where:'Sports Complex, Hall 2', link:'https://example.org/kit/register/career-fair' },
+  { id:'x5', date:D(16), time:'17:00', end:'18:00', kind:'event', title:'Alumni talk: Breaking into product roles', sub:'Alumni session', where:'Main Auditorium', link:'https://example.org/kit/register/alumni-talk' }
+];
+
+var NOTICES_BASE = [
+  { id:'n1', urgent:true, posted:-1, from:'Training & Placement Cell',
+    title:'Placement registration closes in 3 days',
+    body:'Complete your profile and upload your latest resume before the deadline. Students who have not registered will not be shortlisted for the Lumen Cloud drive.',
+    action:{ label:'See open listings', view:'discover' } },
+  { id:'n2', posted:-2, from:'Training & Placement Cell',
+    title:'Lumen Cloud pre-placement talk',
+    body:'Attendance is required for students applying to Lumen Cloud. Carry your college ID card to the Main Auditorium.',
+    action:{ label:'View on calendar', view:'calendar', date:D(2) } },
+  { id:'n3', posted:-4, from:"Dean's Office",
+    title:'NOC for off-campus internships',
+    body:'Submit the No Objection Certificate form to the Dean’s Office at least five working days before your internship starts.' },
+  { id:'n4', posted:-6, from:'Central Library',
+    title:'Extended library hours during interview week',
+    body:'The reading hall stays open until 10 PM on weekdays for the next two weeks. Group study rooms can be booked at the front desk.' }
+];
+
+/* ---------- Calendar items built from listings and events ---------- */
+function buildItems(){
+  var items = [];
+  LISTINGS.forEach(function(l){
+    items.push({ id:'dl-' + l.id, date:l.closes, time:'23:59', kind:'deadline',
+      title:l.title + ' · ' + l.company,
+      sub:(l.type === 'hackathon' ? 'Registration closes' : 'Applications close'),
+      where:'Apply online', link:l.link, listingId:l.id });
+    if (l.event){
+      items.push({ id:'ev-' + l.id, date:evDate(l), time:l.event.time, kind:'hackathon',
+        title:l.title, sub:l.event.note, where:l.event.venue, link:l.link, listingId:l.id });
+    }
+  });
+  EXTRA.forEach(function(x){ items.push(x); });
+  items.sort(function(a, b){
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+  });
+  return items;
+}
+var ITEMS = [], LISTINGS = [], EXTRA = [], NOTICES = [];
+function evDate(l){ return l.event.date || D(l.event.day); }
+/* Rebuild the live lists: sample data plus every approved staff post */
+function rebuild(){
+  var L = BASE_LISTINGS.slice(), E = EXTRA_BASE.slice(), N = NOTICES_BASE.slice();
+  (S.posts || []).forEach(function(p){
+    if (p.status !== 'approved') return;
+    var d = p.data;
+    if (p.kind === 'event'){
+      E.push({ id:p.id, date:d.edate, time:d.stime, end:d.etime, kind:'event', title:d.title, sub:d.desc + ' Hosted by ' + d.org + '.', where:d.venue, link:d.link });
+    } else if (p.kind === 'notice'){
+      N.push({ id:p.id, urgent:!!d.urgent, posted:Math.min(0, diffDays(TODAY, parseISO(p.createdOn))), from:p.by, title:d.title, body:d.desc });
+    } else {
+      var l = { id:p.id, type:p.kind, title:d.title, company:d.org, location:d.loc, mode:d.mode, skills:d.skills, verifiedBy:p.approvedBy,
+        closes:d.closes, pay:d.pay || 'Not specified', desc:d.desc, link:d.link };
+      if (p.kind === 'hackathon') l.event = { date:d.edate, time:d.stime, venue:d.venue, note:'Starts at ' + fmtTime(d.stime) };
+      L.push(l);
+    }
+  });
+  LISTINGS = L; EXTRA = E; NOTICES = N; ITEMS = buildItems();
+}
+var KIND_LABEL = { deadline:'Deadline', event:'Event', hackathon:'Hackathon' };
+var TYPE_LABEL = { internship:'Internship', job:'Job', hackathon:'Hackathon' };
+
+function byId(id){ for (var i = 0; i < LISTINGS.length; i++) if (LISTINGS[i].id === id) return LISTINGS[i]; return null; }
+
+/* ---------- State ---------- */
+function seedApps(){
+  return [
+    { id:'seed1', listingId:'l2', stage:2, on:D(-5), name:'', branch:'', year:'', extra:'', note:'' },
+    { id:'seed2', listingId:'l4', stage:1, on:D(-2), name:'', branch:'', year:'', extra:'', note:'' }
+  ];
+}
+function seedPosts(){
+  return [
+    { id:'ps1', kind:'event', status:'pending', by:'CSE Department', createdOn:D(-1), approvedBy:'', data:{
+      title:'Workshop: Git and GitHub for beginners', org:'CSE Department', edate:D(5), stime:'14:00', etime:'16:00',
+      venue:'Computer Lab 3, Block A', link:'https://example.org/kit/register/git-workshop',
+      desc:'Hands-on session on version control. Bring your laptop.' } },
+    { id:'ps2', kind:'internship', status:'pending', by:'Alumni Office', createdOn:D(0), approvedBy:'', data:{
+      title:'Frontend Developer Intern', org:'Skyline Studios', loc:'Chennai', mode:'Hybrid', skills:['HTML','CSS','JavaScript'],
+      pay:'₹18,000 / month', closes:D(14), link:'https://example.org/kit/apply/skyline-frontend',
+      desc:'Build screens for a travel booking app with a small product team. Two-month internship.' } },
+    { id:'ps3', kind:'notice', status:'pending', by:'Entrepreneurship Cell', createdOn:D(0), approvedBy:'', data:{
+      title:'Startup pitch night: entries open', urgent:false,
+      desc:'Teams of up to four can enter. Submit a one-page idea summary at the E-Cell desk by next Friday.' } }
+  ];
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw){
+      var o = JSON.parse(raw);
+      return { user:o.user || null, saved:Array.isArray(o.saved) ? o.saved : [], apps:Array.isArray(o.apps) ? o.apps : [], posts:Array.isArray(o.posts) ? o.posts : seedPosts() };
+    }
+  } catch (e) {}
+  return { user:null, saved:['l1','l5'], apps:seedApps(), posts:seedPosts() };
+}
+var S = load();
+function isStaff(){ return !!(S.user && S.user.role === 'staff'); }
+rebuild();
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify({ user:S.user, saved:S.saved, apps:S.apps, posts:S.posts })); } catch (e) {}
+}
+var F = { q:'', type:'all', mode:'all', saved:false };
+var C = { y:TODAY.getFullYear(), m:TODAY.getMonth(), sel:iso(TODAY) };
+(function initCal(){
+  var t = iso(TODAY), first = null;
+  for (var i = 0; i < ITEMS.length; i++){ if (ITEMS[i].date >= t){ first = ITEMS[i].date; break; } }
+  if (first){ var d = parseISO(first); C = { y:d.getFullYear(), m:d.getMonth(), sel:first }; }
+})();
+
+function isApplied(id){ return S.apps.some(function(a){ return a.listingId === id; }); }
+
+/* ---------- Toast ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+}
+
+/* ---------- Discover ---------- */
+function closingInfo(l){
+  var left = diffDays(TODAY, parseISO(l.closes));
+  var text, tone;
+  if (left < 0){ text = 'Closed'; tone = 'crit'; }
+  else if (left === 0){ text = 'Closes today'; tone = 'crit'; }
+  else if (left === 1){ text = 'Closes tomorrow'; tone = 'crit'; }
+  else { text = 'Closes in ' + left + ' days'; tone = left <= 3 ? 'crit' : left <= 7 ? 'warn' : 'ok'; }
+  return { text:text, tone:tone, left:left };
+}
+function filtered(){
+  var q = F.q.trim().toLowerCase();
+  return LISTINGS.filter(function(l){
+    if (F.type !== 'all' && l.type !== F.type) return false;
+    if (F.mode !== 'all' && l.mode !== F.mode) return false;
+    if (F.saved && S.saved.indexOf(l.id) < 0) return false;
+    if (q){
+      var hay = [l.title, l.company, l.type, l.location, l.mode, l.skills.join(' ')].join(' ').toLowerCase();
+      return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+    }
+    return true;
+  }).sort(function(a, b){ return a.closes < b.closes ? -1 : a.closes > b.closes ? 1 : 0; });
+}
+function listingCard(l){
+  var applied = isApplied(l.id), saved = S.saved.indexOf(l.id) >= 0, c = closingInfo(l);
+  var hack = l.type === 'hackathon';
+  var meta = '<div>' + ICON.pin + '<span>' + esc(l.location) + ' · ' + esc(l.mode) + '</span></div>';
+  if (l.event){
+    meta += '<div>' + ICON.clock + '<span>' + esc(fmtMid(evDate(l))) + ', ' + esc(fmtTime(l.event.time)) + ' · ' + esc(l.event.venue) + '</span></div>';
+  }
+  var action = applied
+    ? '<button class="btn btn-sm" type="button" disabled>' + (hack ? 'Registered' : 'Applied') + ' ✓</button>'
+    : '<button class="btn btn-primary btn-sm" type="button" data-act="apply" data-id="' + l.id + '">' + (hack ? 'Register' : 'Apply') + '</button>';
+  return '<article class="card">' +
+    '<div class="card-top"><span class="pill ' + l.type + '">' + TYPE_LABEL[l.type] + '</span>' +
+    '<button class="star" type="button" data-act="save" data-id="' + l.id + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'Remove ' : 'Save ') + esc(l.title) + (saved ? ' from saved' : '') + '">' + ICON.star + '</button></div>' +
+    '<div><h3>' + esc(l.title) + '</h3><p class="co">' + esc(l.company) + '</p></div>' +
+    '<p class="desc">' + esc(l.desc) + '</p>' +
+    '<div class="skills">' + l.skills.map(function(s){ return '<span class="skill">' + esc(s) + '</span>'; }).join('') + '</div>' +
+    '<div class="meta">' + meta + '<div><span><b style="font-weight:500;color:var(--ink)">' + esc(l.pay) + '</b></span></div></div>' +
+    '<span class="verified">' + ICON.check + 'Verified by ' + esc(l.verifiedBy) + '</span>' +
+    '<div class="card-foot"><span class="pill ' + c.tone + ' num">' + esc(c.text) + ' · ' + esc(fmtShort(l.closes)) + '</span>' + action + '</div>' +
+  '</article>';
+}
+function renderDiscover(){
+  var list = filtered();
+  $('count').textContent = list.length + (list.length === 1 ? ' listing' : ' listings') + ', closing soonest first';
+  if (!list.length){
+    $('results').innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>No listings match</h3><p>Try a different keyword, or clear the filters.</p><button class="btn btn-sm" type="button" data-act="clearf">Clear filters</button></div>';
+    return;
+  }
+  $('results').innerHTML = list.map(listingCard).join('');
+}
+
+/* ---------- Calendar ---------- */
+function itemsOn(s){ return ITEMS.filter(function(i){ return i.date === s; }); }
+function renderCalendar(){
+  var y = C.y, m = C.m;
+  var first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, total = new Date(y, m + 1, 0).getDate();
+  var monthName = first.toLocaleDateString('en-IN', { month:'long', year:'numeric' });
+  var cells = '';
+  var i;
+  for (i = 0; i < lead; i++) cells += '<span class="day pad" aria-hidden="true"></span>';
+  for (i = 1; i <= total; i++){
+    var s = y + '-' + pad(m + 1) + '-' + pad(i);
+    var its = itemsOn(s), kinds = [];
+    ['deadline','event','hackathon'].forEach(function(k){ if (its.some(function(x){ return x.kind === k; })) kinds.push(k); });
+    var cls = 'day' + (s === iso(TODAY) ? ' today' : '') + (s === C.sel ? ' sel' : '');
+    var label = i + ' ' + first.toLocaleDateString('en-IN', { month:'long' }) + ', ' + (its.length ? its.length + (its.length === 1 ? ' item' : ' items') : 'nothing scheduled');
+    cells += '<button type="button" class="' + cls + '" data-act="cday" data-date="' + s + '" aria-label="' + esc(label) + '" aria-pressed="' + (s === C.sel) + '">' +
+      '<span class="n">' + i + '</span><span class="dots">' + kinds.map(function(k){ return '<span class="dot ' + k + '"></span>'; }).join('') + '</span></button>';
+  }
+  var dow = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(d){ return '<span>' + d + '</span>'; }).join('');
+  var left = '<div class="cal-box">' +
+    '<div class="cal-head"><h3>' + esc(monthName) + '</h3>' +
+    '<button class="btn btn-sm" type="button" data-act="ctoday">Today</button>' +
+    '<button class="btn btn-sm" type="button" data-act="cprev" aria-label="Previous month">‹</button>' +
+    '<button class="btn btn-sm" type="button" data-act="cnext" aria-label="Next month">›</button></div>' +
+    '<div class="dow" aria-hidden="true">' + dow + '</div><div class="days">' + cells + '</div>' +
+    '<div class="legend"><span><i class="dot deadline"></i>Deadline</span><span><i class="dot event"></i>Event</span><span><i class="dot hackathon"></i>Hackathon</span></div>' +
+  '</div>';
+
+  var list = itemsOn(C.sel), right = '<div class="panel"><div><h3>' + esc(fmtLong(C.sel)) + '</h3><p class="muted">' +
+    (list.length ? list.length + (list.length === 1 ? ' thing on this day' : ' things on this day') : 'Nothing scheduled on this day') + '</p></div>';
+  if (list.length){
+    right += '<ul class="agenda">' + list.map(function(it){
+      var when = it.kind === 'deadline' ? 'By ' + fmtTime(it.time) : fmtTime(it.time) + (it.end ? ' to ' + fmtTime(it.end) : '');
+      var applied = it.listingId && isApplied(it.listingId);
+      var l = it.listingId ? byId(it.listingId) : null;
+      var act = '<div class="actions">' +
+        (it.link ? '<a class="btn btn-sm btn-primary" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">Registration link ' + ICON.ext + '</a>' : '') +
+        (l && !isStaff() ? (applied ? '<button class="btn btn-sm" type="button" disabled>' + (l.type === 'hackathon' ? 'Registered' : 'Applied') + ' ✓</button>'
+                      : '<button class="btn btn-sm" type="button" data-act="apply" data-id="' + l.id + '">' + (l.type === 'hackathon' ? 'Register here' : 'Apply here') + '</button>') : '') +
+      '</div>';
+      return '<li><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ' + it.kind + '">' + KIND_LABEL[it.kind] + '</span><span class="t">' + ICON.clock + ' ' + esc(when) + '</span></div>' +
+        '<h4>' + esc(it.title) + '</h4>' +
+        (it.sub ? '<p class="muted" style="font-size:13.5px">' + esc(it.sub) + '</p>' : '') +
+        '<div class="meta"><div>' + ICON.pin + '<span>' + esc(it.where) + '</span></div></div>' + act + '</li>';
+    }).join('') + '</ul>';
+  } else {
+    var nxt = null, t = C.sel;
+    for (var k = 0; k < ITEMS.length; k++){ if (ITEMS[k].date > t){ nxt = ITEMS[k]; break; } }
+    if (nxt) right += '<div class="actions"><button class="btn btn-sm" type="button" data-act="cday-go" data-date="' + nxt.date + '">Next: ' + esc(fmtShort(nxt.date)) + ', ' + esc(nxt.title.length > 34 ? nxt.title.slice(0, 33) + '…' : nxt.title) + '</button></div>';
+  }
+  right += '<p class="note">Registration links in this prototype are placeholders. Real listings would carry the organiser’s own link.</p></div>';
+  $('cal-root').innerHTML = left + right;
+}
+
+/* ---------- Notices ---------- */
+function renderNotices(){
+  $('notices-root').innerHTML = NOTICES.slice().sort(function(a, b){
+    if (!!a.urgent !== !!b.urgent) return a.urgent ? -1 : 1;
+    return b.posted - a.posted;
+  }).map(function(n){
+    var ago = Math.abs(n.posted), when = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago';
+    var act = (n.action && !isStaff()) ? '<div class="actions"><button class="btn btn-sm' + (n.urgent ? ' btn-primary' : '') + '" type="button" data-act="goto" data-view="' + n.action.view + '"' + (n.action.date ? ' data-date="' + n.action.date + '"' : '') + '>' + esc(n.action.label) + '</button></div>' : '';
+    return '<article class="notice' + (n.urgent ? ' urgent' : '') + '">' +
+      (n.urgent ? '<div><span class="pill warn">Urgent</span></div>' : '') +
+      '<h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + '</p>' +
+      '<p class="by">' + esc(n.from) + ' · posted ' + when + '</p>' + act + '</article>';
+  }).join('');
+}
+
+/* ---------- Dashboard ---------- */
+function stepsHtml(stage){
+  return '<ol class="steps" aria-label="Progress: ' + STAGES[stage] + ', step ' + (stage + 1) + ' of 5">' + STAGES.map(function(s, i){
+    return '<li class="' + (i < stage ? 'done' : i === stage ? 'current' : '') + '"' + (i === stage ? ' aria-current="step"' : '') + '>' + s + '</li>';
+  }).join('') + '</ol>';
+}
+function renderDashboard(){
+  var apps = S.apps.filter(function(a){ return byId(a.listingId); }).sort(function(a, b){ return a.on < b.on ? 1 : a.on > b.on ? -1 : 0; });
+  var active = apps.filter(function(a){ return a.stage < 4; }).length;
+  var interview = apps.filter(function(a){ return a.stage === 3; }).length;
+  var offers = apps.filter(function(a){ return a.stage === 4; }).length;
+  var stats = '<div class="stats">' +
+    '<div class="stat"><b>' + apps.length + '</b><span>Applications</span></div>' +
+    '<div class="stat"><b>' + active + '</b><span>Active</span></div>' +
+    '<div class="stat"><b>' + interview + '</b><span>At interview</span></div>' +
+    '<div class="stat"><b>' + offers + '</b><span>Offers</span></div></div>';
+
+  var appsHtml;
+  if (!apps.length){
+    appsHtml = '<div class="empty"><h3>No applications yet</h3><p>Apply to a listing and it will show up here with its progress.</p><button class="btn btn-primary btn-sm" type="button" data-act="goto" data-view="discover">Browse listings</button></div>';
+  } else {
+    appsHtml = apps.map(function(a){
+      var l = byId(a.listingId); if (!l) return '';
+      var hack = l.type === 'hackathon';
+      return '<article class="app"><div class="app-top"><div><h3>' + esc(l.title) + '</h3><p class="muted">' + esc(l.company) + ' · ' + (hack ? 'Registered ' : 'Applied ') + esc(fmtShort(a.on)) + '</p></div>' +
+        '<span class="pill ' + l.type + '">' + TYPE_LABEL[l.type] + '</span></div>' + stepsHtml(a.stage) +
+        '<div class="app-foot"><span class="note">Prototype only: a reviewer would normally move this forward.</span>' +
+        (a.stage < 4 ? '<button class="btn btn-sm" type="button" data-act="sim" data-id="' + a.id + '">Simulate update</button>' : '<span class="pill ok">Offer received</span>') +
+        '</div></article>';
+    }).join('');
+  }
+
+  var savedL = S.saved.map(byId).filter(Boolean);
+  var savedHtml = savedL.length ? '<ul class="mini">' + savedL.map(function(l){
+    var c = closingInfo(l);
+    return '<li><div class="t"><b>' + esc(l.title) + '</b><small>' + esc(l.company) + ' · ' + esc(c.text) + '</small></div>' +
+      '<button class="btn-link" type="button" data-act="save" data-id="' + l.id + '">Remove</button></li>';
+  }).join('') + '</ul>' : '<p class="muted">Star a listing in Discover to keep it here.</p>';
+
+  var soon = LISTINGS.filter(function(l){ var d = diffDays(TODAY, parseISO(l.closes)); return d >= 0 && d <= 7 && !isApplied(l.id); })
+    .sort(function(a, b){ return a.closes < b.closes ? -1 : 1; });
+  var soonHtml = soon.length ? '<ul class="mini">' + soon.map(function(l){
+    var c = closingInfo(l);
+    return '<li><div class="t"><b>' + esc(l.title) + '</b><small>' + esc(l.company) + ' · ' + esc(c.text) + '</small></div>' +
+      '<button class="btn btn-sm btn-primary" type="button" data-act="apply" data-id="' + l.id + '">' + (l.type === 'hackathon' ? 'Register' : 'Apply') + '</button></li>';
+  }).join('') + '</ul>' : '<p class="muted">Nothing closing in the next 7 days that you have not applied to.</p>';
+
+  var t0 = iso(TODAY), t7 = D(7);
+  var up = ITEMS.filter(function(i){ return i.kind !== 'deadline' && i.date >= t0 && i.date <= t7; }).slice(0, 4);
+  var upHtml = up.length ? '<ul class="mini">' + up.map(function(i){
+    return '<li><div class="t"><b>' + esc(i.title) + '</b><small>' + esc(fmtMid(i.date)) + ', ' + esc(fmtTime(i.time)) + ' · ' + esc(i.where) + '</small></div>' +
+      '<button class="btn-link" type="button" data-act="goto" data-view="calendar" data-date="' + i.date + '">Open</button></li>';
+  }).join('') + '</ul>' : '<p class="muted">No events in the next 7 days.</p>';
+
+  $('dash-root').innerHTML = stats + '<div class="dash"><div class="stack"><h3 style="font-size:18px">Application tracker</h3>' + appsHtml +
+    '<p class="note">Your applications and saved listings stay in this browser. <button class="btn-link" type="button" data-act="reset">Reset sample data</button></p></div>' +
+    '<div class="stack">' +
+      '<div class="panel"><div class="side-h"><h3>Closing soon</h3></div>' + soonHtml + '</div>' +
+      '<div class="panel"><div class="side-h"><h3>This week on campus</h3></div>' + upHtml + '</div>' +
+      '<div class="panel"><div class="side-h"><h3>Saved</h3><span class="muted num">' + savedL.length + '</span></div>' + savedHtml + '</div>' +
+    '</div></div>';
+}
+
+/* ---------- Staff: post and approve ---------- */
+var APPROVERS = ['Training & Placement Cell', "Dean's Office"];
+var KINDS = ['internship','job','hackathon','event','notice'];
+var KIND_NAME = { internship:'Internship', job:'Job', hackathon:'Hackathon', event:'Event', notice:'Notice' };
+var KIND_HELP = {
+  internship:'A paid or unpaid internship for students.',
+  job:'A full-time role, usually for final year students.',
+  hackathon:'A competition with a date, venue and registration.',
+  event:'A talk, workshop or fair. It goes on the calendar.',
+  notice:'An announcement that every student can read.'
+};
+var LST = 'internship job hackathon', ALLK = 'internship job hackathon event notice';
+var postKind = 'internship';
+var EXAMPLES = {
+  internship:{ title:'Cloud Support Intern', org:'Nimbus Systems', loc:'Bengaluru', mode:'Hybrid', pay:'₹25,000 / month', skills:'AWS, Linux, Networking',
+    closes:D(14), link:'https://example.org/kit/apply/nimbus-intern', desc:'Help the support team monitor and fix customer cloud issues. Two-month internship with a mentor.' },
+  job:{ title:'Junior Data Engineer', org:'Datawell Analytics', loc:'Hyderabad', mode:'On-site', pay:'₹8 LPA', skills:'SQL, Python, ETL',
+    closes:D(16), link:'https://example.org/kit/apply/datawell-job', desc:'Build and maintain data pipelines for retail clients. Open to final year CSE, IT and AI and Data Science students.' },
+  hackathon:{ title:'Green Campus Hackathon', org:'Eco Club', loc:'KIT Campus', mode:'On-site', pay:'Prize pool ₹50,000', skills:'Any stack, Teams of 2 to 4',
+    closes:D(12), edate:D(20), stime:'09:00', venue:'Innovation Lab, Block C', link:'https://example.org/kit/register/green-hackathon',
+    desc:'Build a tool that cuts waste or energy use on campus. Mentors will be on site all day.' },
+  event:{ title:'Alumni talk: Careers in data science', org:'AI & Data Science Department', edate:D(9), stime:'16:00', etime:'17:30',
+    venue:'Seminar Hall A', link:'https://example.org/kit/register/ds-alumni', desc:'Two alumni share how they got their first data roles, followed by questions.' },
+  notice:{ title:'Library closed on Sunday', urgent:false,
+    desc:'The central library will stay closed this Sunday for stock verification. Reading hall timings return to normal on Monday.' }
+};
+function isUrl(s){
+  if (s.indexOf('https://') !== 0 && s.indexOf('http://') !== 0) return false;
+  var r = s.replace('https://', '').replace('http://', '');
+  return r.indexOf('.') > 0 && r.indexOf(' ') < 0;
+}
+function pf(id, label, kinds, control, o){
+  o = o || {};
+  return '<div class="field' + (o.full ? ' full' : '') + '" data-kinds="' + kinds + '">' +
+    '<label for="p-' + id + '">' + label + '</label>' + control +
+    (o.hint ? '<span class="hint">' + o.hint + '</span>' : '') +
+    '<p class="err" id="pe-' + id + '"></p></div>';
+}
+function buildPostForm(){
+  var h = '<div><h3>Create a post</h3><p class="muted" id="kind-help"></p></div>' +
+    '<div><span class="lbl" id="kind-lbl">What are you posting?</span><div class="kinds" role="group" aria-labelledby="kind-lbl">' +
+    KINDS.map(function(k){ return '<button class="chip" type="button" data-act="pkind" data-v="' + k + '" aria-pressed="false">' + KIND_NAME[k] + '</button>'; }).join('') +
+    '</div></div><div class="formgrid">' +
+    pf('title', 'Title', ALLK, '<input id="p-title" type="text" maxlength="90" autocomplete="off">', { full:1 }) +
+    pf('org', '<span id="lb-org">Company</span>', 'internship job hackathon event', '<input id="p-org" type="text" maxlength="70" autocomplete="off">') +
+    pf('loc', 'Location', LST, '<input id="p-loc" type="text" maxlength="50" autocomplete="off" placeholder="City, campus or Online">') +
+    pf('mode', 'Work mode', LST, '<select id="p-mode"><option>On-site</option><option>Hybrid</option><option>Remote</option></select>') +
+    pf('pay', '<span id="lb-pay">Stipend</span> (optional)', LST, '<input id="p-pay" type="text" maxlength="50" autocomplete="off" placeholder="₹20,000 / month">') +
+    pf('skills', 'Skills needed', LST, '<input id="p-skills" type="text" maxlength="120" autocomplete="off" placeholder="React, SQL, Communication">', { full:1, hint:'Separate skills with commas. Students can search by these.' }) +
+    pf('closes', '<span id="lb-closes">Last date to apply</span>', LST, '<input id="p-closes" type="date">') +
+    pf('edate', 'Event date', 'hackathon event', '<input id="p-edate" type="date">') +
+    pf('stime', 'Starts at', 'hackathon event', '<input id="p-stime" type="time">') +
+    pf('etime', 'Ends at', 'event', '<input id="p-etime" type="time">') +
+    pf('venue', 'Venue', 'hackathon event', '<input id="p-venue" type="text" maxlength="90" autocomplete="off" placeholder="Building and room, or Online with the platform">', { full:1 }) +
+    pf('link', 'Registration link', 'internship job hackathon event', '<input id="p-link" type="url" inputmode="url" placeholder="https://">', { full:1, hint:'Students open this link to apply or register.' }) +
+    pf('desc', '<span id="lb-desc">Short description</span>', ALLK, '<textarea id="p-desc" maxlength="400"></textarea>', { full:1 }) +
+    '<label class="check full" data-kinds="notice"><input id="p-urgent" type="checkbox"><span>Mark as urgent, so it is highlighted at the top of notices</span></label>' +
+    '</div><div class="dlg-actions" style="justify-content:space-between;align-items:center">' +
+    '<button class="btn-link" type="button" data-act="fillex">Fill an example</button>' +
+    '<button class="btn btn-primary" type="submit" id="p-submit">Submit for approval</button></div>' +
+    '<p class="note" id="p-note"></p>';
+  $('post-form').innerHTML = h;
+  $('p-closes').min = iso(TODAY); $('p-edate').min = iso(TODAY);
+}
+function setKind(k){
+  postKind = k;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act=pkind]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === k)); });
+  Array.prototype.forEach.call($('post-form').querySelectorAll('[data-kinds]'), function(w){ w.hidden = w.getAttribute('data-kinds').split(' ').indexOf(k) < 0; });
+  $('kind-help').textContent = KIND_HELP[k];
+  $('lb-org').textContent = k === 'hackathon' ? 'Organiser' : k === 'event' ? 'Hosted by' : 'Company';
+  $('lb-pay').textContent = k === 'hackathon' ? 'Prize' : k === 'internship' ? 'Stipend' : 'Salary';
+  $('lb-closes').textContent = k === 'hackathon' ? 'Last date to register' : 'Last date to apply';
+  $('lb-desc').textContent = k === 'notice' ? 'Notice text' : 'Short description';
+  var u = S.user;
+  $('p-submit').textContent = u && u.canApprove ? 'Publish now' : 'Submit for approval';
+  $('p-note').textContent = !u ? '' : u.canApprove
+    ? 'As the ' + u.office + ', your post goes live for students right away.'
+    : 'The Training & Placement Cell reviews your post. Students see it after it is approved.';
+}
+function fillExample(){
+  var ex = EXAMPLES[postKind];
+  Object.keys(ex).forEach(function(key){
+    var el = $('p-' + key); if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!ex[key]; else el.value = ex[key];
+  });
+}
+function submitPost(){
+  var k = postKind, errs = {}, first = null, skills = [];
+  var v = function(id){ var el = $('p-' + id); return el ? el.value.trim() : ''; };
+  function bad(id, msg){ errs[id] = msg; if (!first) first = id; }
+  var today = iso(TODAY), isList = k !== 'event' && k !== 'notice';
+  if (!v('title')) bad('title', 'Enter a title.');
+  if (k !== 'notice' && !v('org')) bad('org', k === 'event' ? 'Enter who is hosting it.' : 'Enter the company or organiser.');
+  if (isList){
+    if (!v('loc')) bad('loc', 'Enter a location, or Online.');
+    skills = v('skills').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    if (!skills.length) bad('skills', 'Add at least one skill.');
+    if (!v('closes')) bad('closes', 'Pick a closing date.');
+    else if (v('closes') < today) bad('closes', 'The closing date cannot be in the past.');
+  }
+  if (k === 'hackathon' || k === 'event'){
+    if (!v('edate')) bad('edate', 'Pick the event date.');
+    else if (v('edate') < today) bad('edate', 'The event date cannot be in the past.');
+    else if (k === 'hackathon' && v('closes') && v('closes') > v('edate')) bad('closes', 'Registration must close on or before the event date.');
+    if (!v('stime')) bad('stime', 'Pick a start time.');
+    if (!v('venue')) bad('venue', 'Enter the venue.');
+  }
+  if (k === 'event'){
+    if (!v('etime')) bad('etime', 'Pick an end time.');
+    else if (v('stime') && v('etime') <= v('stime')) bad('etime', 'End time must be after the start time.');
+  }
+  if (k !== 'notice' && !isUrl(v('link'))) bad('link', 'Enter a full link that starts with https://');
+  if (!v('desc')) bad('desc', k === 'notice' ? 'Write the notice text.' : 'Add a short description.');
+  Array.prototype.forEach.call(document.querySelectorAll('#post-form .err'), function(p){ p.textContent = ''; });
+  Object.keys(errs).forEach(function(id){ $('pe-' + id).textContent = errs[id]; });
+  if (first){ $('p-' + first).focus(); return; }
+  var d = { title:v('title'), desc:v('desc') };
+  if (k !== 'notice'){ d.org = v('org'); d.link = v('link'); }
+  if (isList){ d.loc = v('loc'); d.mode = v('mode'); d.pay = v('pay'); d.skills = skills; d.closes = v('closes'); }
+  if (k === 'hackathon' || k === 'event'){ d.edate = v('edate'); d.stime = v('stime'); d.venue = v('venue'); }
+  if (k === 'event') d.etime = v('etime');
+  if (k === 'notice') d.urgent = $('p-urgent').checked;
+  var u = S.user, live = !!u.canApprove;
+  S.posts.unshift({ id:'p' + Date.now(), kind:k, status:live ? 'approved' : 'pending', by:u.office, createdOn:iso(TODAY), approvedBy:live ? u.office : '', data:d });
+  rebuild(); persist(); renderAll();
+  $('post-form').reset(); setKind(k);
+  toast(live ? 'Published. Students can see it now.' : 'Sent to the Training & Placement Cell for approval.');
+}
+function postById(id){ for (var i = 0; i < S.posts.length; i++) if (S.posts[i].id === id) return S.posts[i]; return null; }
+function pillFor(k){ return '<span class="pill ' + (k === 'notice' ? 'noticek' : k) + '">' + KIND_NAME[k] + '</span>'; }
+function postLine(p){
+  var d = p.data;
+  if (p.kind === 'notice') return d.desc.length > 110 ? d.desc.slice(0, 109) + '…' : d.desc;
+  if (p.kind === 'event') return fmtMid(d.edate) + ', ' + fmtTime(d.stime) + ' · ' + d.venue;
+  var s = d.org + ' · ' + d.loc + ' · ' + d.mode + ' · closes ' + fmtShort(d.closes);
+  if (p.kind === 'hackathon') s += ' · event on ' + fmtShort(d.edate);
+  return s;
+}
+function qItem(p, acts){
+  return '<li class="q"><div class="q-top">' + pillFor(p.kind) + (p.data.urgent ? '<span class="pill warn">Urgent</span>' : '') +
+    '<span class="note">' + esc(p.by) + ' · ' + esc(fmtShort(p.createdOn)) + '</span></div>' +
+    '<h4>' + esc(p.data.title) + '</h4><p class="muted" style="font-size:13.5px">' + esc(postLine(p)) + '</p>' + acts + '</li>';
+}
+function renderStaff(){
+  if (!isStaff()) return;
+  var u = S.user, ca = !!u.canApprove;
+  $('staff-sub').textContent = ca
+    ? 'Publish directly, or approve posts from other offices before students see them.'
+    : 'Your posts go to the Training & Placement Cell. Students see them once they are approved.';
+  $('staff-role').textContent = 'Posting as ' + u.office + (ca ? ' · can approve' : '');
+  var mine = S.posts.filter(function(p){ return ca || p.by === u.office; });
+  var pend = mine.filter(function(p){ return p.status === 'pending'; });
+  var done = mine.filter(function(p){ return p.status !== 'pending'; });
+  var ph = pend.length ? '<ul class="qlist">' + pend.map(function(p){
+    var acts = ca
+      ? '<div class="actions"><button class="btn btn-primary btn-sm" type="button" data-act="approve" data-id="' + p.id + '">Approve</button><button class="btn btn-sm" type="button" data-act="reject" data-id="' + p.id + '">Send back</button></div>'
+      : '<div class="actions"><span class="pill warn">Waiting for approval</span><button class="btn-link" type="button" data-act="withdraw" data-id="' + p.id + '">Withdraw</button></div>';
+    return qItem(p, acts);
+  }).join('') + '</ul>' : '<p class="muted">' + (ca ? 'Nothing is waiting. Posts from other offices will appear here.' : 'Nothing is waiting for approval.') + '</p>';
+  var dh = done.length ? '<ul class="qlist">' + done.map(function(p){
+    var ok = p.status === 'approved';
+    var acts = '<div class="actions" style="align-items:center">' + (ok ? '<span class="pill ok">Live</span><span class="note">Verified by ' + esc(p.approvedBy) + '</span>'
+      : '<span class="pill crit">Sent back</span><span class="note">' + esc(p.reason || 'Needs changes.') + '</span>') +
+      (ok && ca ? '<button class="btn-link" type="button" data-act="takedown" data-id="' + p.id + '">Take down</button>' : '') +
+      (!ok ? '<button class="btn-link" type="button" data-act="withdraw" data-id="' + p.id + '">Remove</button>' : '') + '</div>';
+    return qItem(p, acts);
+  }).join('') + '</ul>' : '<p class="muted">Nothing yet. Posts you publish will be listed here.</p>';
+  $('queue').innerHTML =
+    '<div class="panel"><div class="side-h"><h3>' + (ca ? 'Waiting for your approval' : 'Waiting for approval') + '</h3><span class="muted num">' + pend.length + '</span></div>' + ph + '</div>' +
+    '<div class="panel"><div class="side-h"><h3>' + (ca ? 'Recent posts' : 'Your recent posts') + '</h3><span class="muted num">' + done.length + '</span></div>' + dh + '</div>' +
+    '<p class="note">Prototype: posts are saved in this browser. Sign out and sign in as a student to see what is live. <button class="btn-link" type="button" data-act="reset">Reset sample data</button></p>';
+}
+function openReject(id){
+  var p = postById(id); if (!p) return;
+  dlg.innerHTML = '<form class="dlg" id="reject-form" data-id="' + id + '" novalidate>' +
+    '<div><h3 id="dlg-title">Send this post back?</h3><p class="muted">' + esc(p.data.title) + ' from ' + esc(p.by) + '</p></div>' +
+    '<div class="field"><label for="r-reason">What should they change?</label><textarea id="r-reason" placeholder="For example: add the venue and a working registration link"></textarea><p class="err" id="r-err"></p></div>' +
+    '<div class="dlg-actions"><button class="btn" type="button" data-act="dclose">Cancel</button><button class="btn btn-primary" type="submit">Send back</button></div></form>';
+  if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+  setTimeout(function(){ var f = $('r-reason'); if (f) f.focus(); }, 30);
+}
+
+/* ---------- Apply dialog ---------- */
+var dlg = $('dlg');
+function openApply(id){
+  var l = byId(id); if (!l || isApplied(id)) return;
+  var hack = l.type === 'hackathon', u = S.user || { name:'' };
+  var extra = hack
+    ? '<div class="field"><label for="f-extra">Team name</label><input id="f-extra" type="text" placeholder="Use Solo if you are joining alone"><p class="err" id="e-extra"></p></div>'
+    : '<div class="field"><label for="f-extra">Resume link</label><input id="f-extra" type="url" inputmode="url" placeholder="https://drive.example.com/your-resume"><span class="hint">Link to a PDF you have shared with view access.</span><p class="err" id="e-extra"></p></div>';
+  dlg.innerHTML = '<form class="dlg" id="apply-form" novalidate>' +
+    '<div><span class="pill ' + l.type + '">' + TYPE_LABEL[l.type] + '</span></div>' +
+    '<div><h3 id="dlg-title">' + (hack ? 'Register for ' : 'Apply to ') + esc(l.title) + '</h3><p class="muted">' + esc(l.company) + '</p></div>' +
+    '<div class="field"><label for="f-name">Full name</label><input id="f-name" type="text" autocomplete="name" value="' + esc(u.name) + '"><p class="err" id="e-name"></p></div>' +
+    '<div class="row2"><div class="field"><label for="f-branch">Branch</label><select id="f-branch"><option>Computer Science</option><option>Information Science</option><option>Electronics and Communication</option><option>Electrical</option><option>Mechanical</option><option>Civil</option><option>AI and Data Science</option></select></div>' +
+    '<div class="field"><label for="f-year">Year</label><select id="f-year"><option>1st year</option><option>2nd year</option><option selected>3rd year</option><option>4th year</option></select></div></div>' +
+    extra +
+    '<div class="field"><label for="f-note">Anything you want them to know (optional)</label><textarea id="f-note"></textarea></div>' +
+    (hack ? '<p class="note">After you register here, also complete the organiser’s sign-up: <a href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer">registration link</a>.</p>' : '') +
+    '<div class="dlg-actions"><button class="btn" type="button" data-act="dclose">Cancel</button><button class="btn btn-primary" type="submit" data-id="' + l.id + '">' + (hack ? 'Register' : 'Submit application') + '</button></div></form>';
+  if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+  setTimeout(function(){ var f = $('f-extra'); if (f) f.focus(); }, 30);
+}
+function closeDlg(){ if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+dlg.addEventListener('click', function(e){ if (e.target === dlg) closeDlg(); });
+
+document.addEventListener('submit', function(e){
+  if (e.target.id === 'login-form'){ e.preventDefault(); doLogin(); return; }
+  if (e.target.id === 'post-form'){ e.preventDefault(); submitPost(); return; }
+  if (e.target.id === 'reject-form'){
+    e.preventDefault();
+    var rid = e.target.getAttribute('data-id'), reason = $('r-reason').value.trim(), rp = postById(rid);
+    if (!reason){ $('r-err').textContent = 'Add a short note so they know what to change.'; return; }
+    if (rp){ rp.status = 'rejected'; rp.reason = reason; rp.approvedBy = ''; }
+    closeDlg(); rebuild(); persist(); renderAll();
+    toast('Sent back to ' + (rp ? rp.by : 'the office') + '.');
+    return;
+  }
+  if (e.target.id !== 'apply-form') return;
+  e.preventDefault();
+  var id = e.target.querySelector('button[type=submit]').getAttribute('data-id');
+  var l = byId(id), hack = l.type === 'hackathon', ok = true;
+  var name = $('f-name').value.trim(), extra = $('f-extra').value.trim();
+  $('e-name').textContent = ''; $('e-extra').textContent = '';
+  if (!name){ $('e-name').textContent = 'Enter your full name.'; ok = false; }
+  if (hack){
+    if (!extra){ $('e-extra').textContent = 'Enter a team name, or Solo.'; ok = false; }
+  } else if (!/^https?:\/\/\S+\.\S+/i.test(extra)){
+    $('e-extra').textContent = 'Enter a full link that starts with https://'; ok = false;
+  }
+  if (!ok) return;
+  S.apps.push({ id:'a' + Date.now(), listingId:id, stage:0, on:iso(TODAY), name:name,
+    branch:$('f-branch').value, year:$('f-year').value, extra:extra, note:$('f-note').value.trim() });
+  persist();
+  closeDlg();
+  toast((hack ? 'Registered for ' : 'Application sent to ') + (hack ? l.title : l.company) + '. Track it in My dashboard.');
+  renderAll();
+});
+
+/* ---------- Login ---------- */
+function doLogin(){
+  var email = $('login-email').value.trim().toLowerCase(), pass = $('login-pass').value;
+  var err = $('login-err'), at = email.lastIndexOf('@');
+  var msg = '';
+  if (at < 1) msg = 'Enter your college email address.';
+  else if (email.slice(at + 1) !== COLLEGE.domain) msg = 'This portal is only for ' + COLLEGE.short + ' students and staff. Use your email ending in @' + COLLEGE.domain + '.';
+  else if (pass.length < 6) msg = 'Your password needs at least 6 characters.';
+  if (msg){ err.textContent = msg; err.hidden = false; return; }
+  err.hidden = true;
+  var local = email.slice(0, at).replace(/[._\-0-9]+/g, ' ').trim();
+  var name = local ? local.split(' ').map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ') : 'Student';
+  var role = document.querySelector('input[name=role]:checked').value;
+  if (role === 'staff'){
+    var office = $('login-office').value;
+    S.user = { email:email, name:office, role:'staff', office:office, canApprove:APPROVERS.indexOf(office) >= 0 };
+  } else {
+    S.user = { email:email, name:name, role:'student' };
+  }
+  persist();
+  try { history.replaceState(null, '', '#' + (S.user.role === 'staff' ? 'staff' : 'discover')); } catch (e) { location.hash = S.user.role === 'staff' ? 'staff' : 'discover'; }
+  showApp();
+}
+function showLogin(){
+  $('app-view').hidden = true; $('login-view').hidden = false;
+  var items = ITEMS.filter(function(i){ return i.kind !== 'deadline' && i.date >= iso(TODAY); });
+  var n = $('nextcard');
+  if (items.length){
+    var i = items[0];
+    n.innerHTML = '<small>Next on campus</small><strong>' + esc(i.title) + '</strong><span>' + esc(fmtMid(i.date)) + ', ' + esc(fmtTime(i.time)) + ' · ' + esc(i.where) + '</span>';
+    n.hidden = false;
+  }
+}
+function showApp(){
+  $('login-view').hidden = true; $('app-view').hidden = false;
+  $('user-name').textContent = S.user.name;
+  $('user-email').textContent = S.user.email;
+  $('avatar').textContent = S.user.name.charAt(0).toUpperCase();
+  var okv = allowedViews();
+  if (okv.indexOf(location.hash.slice(1)) < 0){ try { history.replaceState(null, '', '#' + okv[0]); } catch (e) { location.hash = okv[0]; } }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function(a){
+    var f = a.getAttribute('data-for');
+    a.hidden = !(f === 'all' || f === (isStaff() ? 'staff' : 'student'));
+  });
+  $('brand-link').setAttribute('href', '#' + okv[0]);
+  if (isStaff()) setKind(postKind);
+  renderAll();
+  route();
+}
+
+/* ---------- Routing ---------- */
+function allowedViews(){ return isStaff() ? ['staff','calendar','notices'] : ['discover','calendar','notices','dashboard']; }
+function currentView(){ var h = location.hash.slice(1), a = allowedViews(); return a.indexOf(h) >= 0 ? h : a[0]; }
+function route(){
+  if (!S.user) return;
+  var v = currentView();
+  VIEWS.forEach(function(x){ $('view-' + x).hidden = x !== v; });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function(a){
+    if (a.getAttribute('data-view') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+}
+function goto(v){ if (location.hash === '#' + v) route(); else location.hash = v; }
+window.addEventListener('hashchange', route);
+
+function renderAll(){ renderDiscover(); renderCalendar(); renderNotices(); renderDashboard(); renderStaff(); }
+
+/* ---------- Events ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+  if (act === 'save'){
+    var i = S.saved.indexOf(id);
+    if (i >= 0) S.saved.splice(i, 1); else S.saved.push(id);
+    persist(); renderAll();
+  } else if (act === 'apply'){ openApply(id); }
+  else if (act === 'dclose'){ closeDlg(); }
+  else if (act === 'ftype'){
+    F.type = t.getAttribute('data-v');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act=ftype]'), function(b){ b.setAttribute('aria-pressed', String(b === t)); });
+    renderDiscover();
+  } else if (act === 'fsaved'){
+    F.saved = !F.saved; t.setAttribute('aria-pressed', String(F.saved)); renderDiscover();
+  } else if (act === 'clearf'){
+    F = { q:'', type:'all', mode:'all', saved:false };
+    $('q').value = ''; $('fmode').value = 'all';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act=ftype]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === 'all')); });
+    document.querySelector('[data-act=fsaved]').setAttribute('aria-pressed', 'false');
+    renderDiscover();
+  } else if (act === 'cday' || act === 'cday-go'){
+    var s = t.getAttribute('data-date'); var d = parseISO(s);
+    C.sel = s; C.y = d.getFullYear(); C.m = d.getMonth(); renderCalendar();
+  } else if (act === 'cprev'){ C.m--; if (C.m < 0){ C.m = 11; C.y--; } renderCalendar(); }
+  else if (act === 'cnext'){ C.m++; if (C.m > 11){ C.m = 0; C.y++; } renderCalendar(); }
+  else if (act === 'ctoday'){ C = { y:TODAY.getFullYear(), m:TODAY.getMonth(), sel:iso(TODAY) }; renderCalendar(); }
+  else if (act === 'goto'){
+    var date = t.getAttribute('data-date');
+    if (date){ var dd = parseISO(date); C.sel = date; C.y = dd.getFullYear(); C.m = dd.getMonth(); renderCalendar(); }
+    goto(t.getAttribute('data-view'));
+  } else if (act === 'sim'){
+    for (var k = 0; k < S.apps.length; k++){
+      if (S.apps[k].id === id && S.apps[k].stage < 4){
+        S.apps[k].stage++;
+        toast('Moved to ' + STAGES[S.apps[k].stage] + '.');
+        break;
+      }
+    }
+    persist(); renderDashboard();
+  } else if (act === 'reset'){
+    S.apps = seedApps(); S.saved = ['l1','l5']; S.posts = seedPosts(); rebuild(); persist(); renderAll(); toast('Sample data restored.');
+  } else if (act === 'signout'){
+    S.user = null; persist(); showLogin();
+  }
+});
+$('q').addEventListener('input', function(e){ F.q = e.target.value; renderDiscover(); });
+$('fmode').addEventListener('change', function(e){ F.mode = e.target.value; renderDiscover(); });
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var act = t.getAttribute('data-act'), id = t.getAttribute('data-id'), p;
+  if (act === 'pkind'){ setKind(t.getAttribute('data-v')); }
+  else if (act === 'fillex'){ fillExample(); }
+  else if (act === 'approve'){
+    p = postById(id); if (!p) return;
+    p.status = 'approved'; p.approvedBy = S.user.office; p.reason = '';
+    rebuild(); persist(); renderAll();
+    toast('Approved. Students can now see "' + p.data.title + '".');
+  } else if (act === 'reject'){ openReject(id); }
+  else if (act === 'takedown'){
+    p = postById(id); if (!p) return;
+    p.status = 'rejected'; p.reason = 'Taken down by ' + S.user.office + '.'; p.approvedBy = '';
+    rebuild(); persist(); renderAll(); toast('Taken down. Students no longer see it.');
+  } else if (act === 'withdraw'){
+    S.posts = S.posts.filter(function(x){ return x.id !== id; });
+    rebuild(); persist(); renderAll(); toast('Removed.');
+  }
+});
+document.addEventListener('change', function(e){
+  if (e.target.name !== 'role') return;
+  var staff = e.target.value === 'staff', em = $('login-email');
+  $('office-field').hidden = !staff;
+  if (!em.value || em.value === 'aarav.sharma@kit.edu.in' || em.value === 'staff@kit.edu.in') em.value = staff ? 'staff@kit.edu.in' : 'aarav.sharma@kit.edu.in';
+});
+buildPostForm(); setKind('internship');
+
+/* ---------- Boot ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('.college-name'), function(el){ el.textContent = COLLEGE.name; });
+Array.prototype.forEach.call(document.querySelectorAll('.domain'), function(el){ el.textContent = '@' + COLLEGE.domain; });
+if (S.user) showApp(); else showLogin();
+})();
+</script>
+
+</body></html>
